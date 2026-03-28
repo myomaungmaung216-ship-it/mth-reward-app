@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MTH PREMIUM REWARD</title>
+    <style>
+        :root { --primary: #0088cc; --secondary: #f4f7f6; --text: #333; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--secondary); margin: 0; padding: 20px; display: flex; justify-content: center; }
+        .app-container { background: white; width: 100%; max-width: 400px; border-radius: 25px; box-shadow: 0 15px 35px rgba(0,0,0,0.1); overflow: hidden; }
+        .header { background: var(--primary); color: white; padding: 30px 20px; text-align: center; }
+        .balance-card { background: white; margin: -30px 20px 20px 20px; border-radius: 15px; padding: 20px; text-align: center; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .points-val { font-size: 40px; font-weight: bold; color: var(--primary); }
+        .main-content { padding: 20px; }
+        .input-group { margin-bottom: 15px; text-align: left; }
+        label { font-size: 12px; color: #777; font-weight: bold; margin-left: 5px; }
+        input { width: 100%; padding: 12px; margin-top: 5px; border: 1px solid #ddd; border-radius: 12px; box-sizing: border-box; outline: none; font-size: 14px; }
+        input:focus { border-color: var(--primary); }
+        .btn-main { background: var(--primary); color: white; border: none; padding: 15px; border-radius: 12px; font-size: 16px; font-weight: bold; width: 100%; cursor: pointer; transition: 0.3s; }
+        .btn-main:active { transform: scale(0.98); }
+        .footer-note { font-size: 11px; color: #999; text-align: center; padding: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <h2 style="margin:0;">MTH REWARD</h2>
+        <p style="font-size:12px; opacity:0.8;">Play & Earn TON Coins</p>
+    </div>
+
+    <div class="balance-card">
+        <span style="font-size:13px; color:#888;">သင့်လက်ရှိအမှတ်</span><br>
+        <span id="points" class="points-val">0</span> <span style="color:#888; font-size:14px;">Points</span>
+    </div>
+
+    <div class="main-content">
+        <button class="btn-main" style="background:#03a9f4; margin-bottom:20px;" onclick="alert('ကြော်ငြာစနစ် မကြာမီလာမည်')">ကြော်ငြာကြည့်မည် (Earn)</button>
+        
+        <div style="border-top: 1px solid #eee; padding-top:20px;">
+            <h4 style="margin:0 0 15px 0; color:#444;">Withdraw (ငွေထုတ်မည်)</h4>
+            
+            <div class="input-group">
+                <label>ထုတ်ယူမည့် ပမာဏ</label>
+                <input type="number" id="w_amount" placeholder="Min: 1">
+            </div>
+
+            <div class="input-group">
+                <label>TONkeeper Wallet Address</label>
+                <input type="text" id="w_address" placeholder="UQ... သို့မဟုတ် EQ...">
+            </div>
+
+            <div class="input-group">
+                <label>Comment / Memo (မှတ်ချက်)</label>
+                <input type="text" id="w_memo" placeholder="မရှိလျှင် skip ပါ">
+            </div>
+
+            <button class="btn-main" onclick="requestWithdraw()">Withdraw Now</button>
+        </div>
+    </div>
+
+    <div class="footer-note">
+        App ကို ဖွင့်ထားရုံဖြင့် ၃၀ စက္ကန့်လျှင် ၁ မှတ် တိုးပါမည်။
+    </div>
+</div>
+
+<script>
+    let points = parseInt(localStorage.getItem('mth_new_points')) || 0;
+    document.getElementById('points').innerText = points;
+
+    // အမှတ်တိုးပေးသည့်စနစ်
+    setInterval(() => {
+        points++;
+        document.getElementById('points').innerText = points;
+        localStorage.setItem('mth_new_points', points);
+    }, 30000);
+
+    function requestWithdraw() {
+        const amount = document.getElementById('w_amount').value;
+        const address = document.getElementById('w_address').value;
+        const memo = document.getElementById('w_memo').value || "No Memo";
+
+        if (!amount || !address) {
+            alert("အချက်အလက် ပြည့်စုံအောင် ဖြည့်ပါဗျ။");
+            return;
+        }
+
+        if (parseInt(amount) > points) {
+            alert("အမှတ်မလုံလောက်ပါဘူးဗျ။");
+            return;
+        }
+
+        const botToken = "8766591679:AAHBE-pi5Ce1wDI215gss-tHmyAuurv_TmY";
+        const chatId = "5677294498";
+        const message = `📥 *New Withdraw Request*\n\n💰 Amount: ${amount} Points\n🏦 Address: \`${address}\` \n📝 Memo: ${memo}\n⏰ Time: ${new Date().toLocaleString()}`;
+
+        fetch(`https://api.telegram.org/bot${botToken}/sendMessage?chat_id=${chatId}&text=${encodeURIComponent(message)}&parse_mode=Markdown`)
+        .then(res => {
+            if (res.ok) {
+                alert("ငွေထုတ်ရန် တောင်းဆိုမှု အောင်မြင်ပါသည်။ Admin မှ စစ်ဆေးပေးပါမည်။");
+                points -= parseInt(amount);
+                localStorage.setItem('mth_new_points', points);
+                document.getElementById('points').innerText = points;
+            }
+        });
+    }
+</script>
+
+</body>
+</html>
+
